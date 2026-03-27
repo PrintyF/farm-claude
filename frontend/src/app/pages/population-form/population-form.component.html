@@ -1,0 +1,100 @@
+<div class="page-header">
+  <button mat-icon-button (click)="router.navigate(['/'])"><mat-icon>arrow_back</mat-icon></button>
+  <h1>New Population</h1>
+</div>
+
+<div class="form-layout">
+  <mat-card class="settings-card">
+    <mat-card-header><mat-card-title>Settings</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" class="settings-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" placeholder="My Population" />
+        </mat-form-field>
+
+        <div class="row-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Unit Count</mat-label>
+            <input matInput type="number" formControlName="unitCount" min="1" max="500" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Ray Count</mat-label>
+            <input matInput type="number" formControlName="rayCount" min="1" max="32" />
+          </mat-form-field>
+        </div>
+
+        <div class="row-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Sim Duration (s)</mat-label>
+            <input matInput type="number" formControlName="simDuration" min="5" max="300" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Tick Rate (fps)</mat-label>
+            <input matInput type="number" formControlName="tickRate" min="10" max="120" />
+          </mat-form-field>
+        </div>
+
+        <div class="row-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Mutation Rate</mat-label>
+            <input matInput type="number" formControlName="mutationRate" min="0" max="1" step="0.01" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Reproduction Rate</mat-label>
+            <input matInput type="number" formControlName="reproductionRate" min="0" max="1" step="0.01" />
+          </mat-form-field>
+        </div>
+
+        <h3>Neural Network — Hidden Layers</h3>
+        <div class="layer-list">
+          @for (layer of layers(); track $index) {
+            <div class="layer-row">
+              <span>Layer {{ $index + 1 }}</span>
+              <mat-form-field appearance="outline" class="neuron-field">
+                <mat-label>Neurons</mat-label>
+                <input matInput type="number" [value]="layer" min="1" max="128"
+                  (change)="updateLayer($index, $any($event.target).value)" />
+              </mat-form-field>
+              <button mat-icon-button color="warn" matTooltip="Remove layer" (click)="removeLayer($index)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+          <button mat-icon-button matTooltip="Add layer" (click)="addLayer()">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-header><mat-card-title>Map</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <p class="map-hint">
+        Draw obstacles (gray) and a target zone (green). Units spawn on the left side.
+      </p>
+      <app-map-editor (configChange)="mapConfig = $event" />
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<div class="actions">
+  <button mat-icon-button matTooltip="Cancel" (click)="router.navigate(['/'])">
+    <mat-icon>close</mat-icon>
+  </button>
+  <button mat-mini-fab color="primary" matTooltip="Create population"
+    [disabled]="form.invalid || saving() || !mapConfig?.target"
+    (click)="save()">
+    @if (saving()) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>check</mat-icon>
+    }
+  </button>
+</div>
+
+@if (error()) {
+  <p class="error-msg">{{ error() }}</p>
+}

@@ -1,0 +1,82 @@
+@if (loading()) {
+  <div class="loading-wrap">
+    <mat-spinner diameter="64" />
+    <p>Computing simulation...</p>
+  </div>
+} @else {
+  <div class="page-root">
+    <!-- Canvas area -->
+    <div class="player-root">
+      <canvas #simCanvas class="sim-canvas"
+        (mousedown)="onCanvasMouseDown($event)"
+        (mousemove)="onCanvasMouseMove($event)"
+        (mouseup)="onCanvasMouseUp($event)"
+        (mouseleave)="onCanvasMouseLeave()">
+      </canvas>
+
+      <!-- Top-left: back + title + generation nav -->
+      <div class="overlay top-left">
+        <button mat-icon-button matTooltip="Back" (click)="goBack()"><mat-icon>arrow_back</mat-icon></button>
+        <span class="sim-title">{{ population()?.name ?? 'Simulation' }} — Gen {{ generationNumber() }}</span>
+        <button mat-icon-button matTooltip="Previous generation" [disabled]="isFirstGen" (click)="goToPrevGen()">
+          <mat-icon>navigate_before</mat-icon>
+        </button>
+        <button mat-icon-button [matTooltip]="isLastGen ? 'Run next generation' : 'Next generation'" [disabled]="creatingNextGen" (click)="goToNextGen()">
+          @if (creatingNextGen) {
+            <mat-spinner diameter="20" />
+          } @else {
+            <mat-icon>navigate_next</mat-icon>
+          }
+        </button>
+      </div>
+
+      <!-- Top-right: stats + display -->
+      <div class="overlay top-right">
+        <div class="stats-row">
+          <mat-chip color="primary" highlighted>{{ aliveCount() }} alive</mat-chip>
+          <mat-chip color="accent" highlighted>{{ reachedCount() }} reached</mat-chip>
+          <mat-chip color="warn" highlighted>{{ deadCount() }} dead</mat-chip>
+        </div>
+        <div class="display-row">
+          <button mat-icon-button matTooltip="Randomize colors" (click)="randomizeColors()"><mat-icon>palette</mat-icon></button>
+          <button mat-icon-button matTooltip="Reset camera" (click)="resetCamera()"><mat-icon>center_focus_strong</mat-icon></button>
+        </div>
+      </div>
+
+      <!-- Bottom: timeline + playback -->
+      <div class="overlay bottom-bar">
+        <button mat-icon-button (click)="player.seekTo(0)"><mat-icon>skip_previous</mat-icon></button>
+        <button mat-fab [color]="player.isPlaying() ? 'warn' : 'primary'" (click)="togglePlay()">
+          <mat-icon>{{ player.isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
+        <button mat-icon-button (click)="player.seekTo(player.totalTicks() - 1)"><mat-icon>skip_next</mat-icon></button>
+
+        <mat-slider [max]="player.totalTicks() - 1" [min]="0" [step]="1" class="timeline-slider">
+          <input matSliderThumb [value]="player.currentTick()" (valueChange)="onSliderChange($event)" />
+        </mat-slider>
+
+        <span class="tick-label">{{ currentSec() }}s / {{ totalSec() }}s</span>
+
+        <mat-select [(ngModel)]="selectedSpeed" (ngModelChange)="player.speed.set($event)" class="speed-select">
+          @for (s of speeds; track s) {
+            <mat-option [value]="s">{{ s }}x</mat-option>
+          }
+        </mat-select>
+      </div>
+    </div>
+
+    <!-- Unit info panel below canvas -->
+    @if (selectedUnitIndex !== null) {
+      <div class="unit-panel-area">
+        <app-unit-info-panel
+          [unitIndex]="selectedUnitIndex"
+          [fitnessScore]="selectedUnitFitness"
+          [population]="population()"
+          [weights]="selectedUnitWeights"
+          [weightsLoading]="unitWeightsLoading"
+          (closed)="deselectUnit()"
+        />
+      </div>
+    }
+  </div>
+}

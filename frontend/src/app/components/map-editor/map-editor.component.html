@@ -1,0 +1,27 @@
+<div class="editor-wrap">
+  <div class="toolbar">
+    <mat-button-toggle-group [(ngModel)]="activeTool">
+      <mat-button-toggle value="select" matTooltip="Select / move"><mat-icon>pan_tool</mat-icon></mat-button-toggle>
+      <mat-button-toggle value="obstacle" matTooltip="Draw obstacle"><mat-icon>crop_square</mat-icon></mat-button-toggle>
+      <mat-button-toggle value="target" matTooltip="Draw target zone"><mat-icon>flag</mat-icon></mat-button-toggle>
+    </mat-button-toggle-group>
+    <button mat-icon-button color="warn" matTooltip="Clear all shapes" (click)="clearAll()">
+      <mat-icon>delete_sweep</mat-icon>
+    </button>
+  </div>
+  <canvas #canvas
+    [width]="CANVAS_W" [height]="CANVAS_H"
+    (mousedown)="onMouseDown($event)"
+    (mousemove)="onMouseMove($event)"
+    (mouseup)="onMouseUp($event)"
+    (mouseleave)="onMouseUp($event)"
+    style="border: 2px solid #ccc; cursor: crosshair; display: block">
+  </canvas>
+  <div class="hint">
+    @if (selectedIndex !== null) {
+      <span>Shape selected — press <kbd>Delete</kbd> to remove</span>
+    } @else {
+      <span>Click and drag to draw shapes</span>
+    }
+  </div>
+</div>

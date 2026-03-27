@@ -1,0 +1,76 @@
+<div class="panel">
+
+  <!-- Left: unit info -->
+  <div class="info-col">
+    <div class="col-header">
+      <span class="panel-title">Unit #{{ unitIndex }}</span>
+      <button mat-icon-button (click)="closed.emit()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <div class="stat-grid">
+      <span class="stat-label">Status</span>
+      <span class="stat-value">
+        @if (unit?.reached) {
+          <span class="badge reached">Reached</span>
+        } @else if (unit?.alive === false) {
+          <span class="badge dead">Dead</span>
+        } @else {
+          <span class="badge alive">Alive</span>
+        }
+      </span>
+
+      <span class="stat-label">Fitness</span>
+      <span class="stat-value">{{ fitnessScore != null ? fitnessScore.toFixed(4) : '—' }}</span>
+
+      <span class="stat-label">Speed</span>
+      <span class="stat-value">{{ unit ? unit.s.toFixed(2) : '—' }}</span>
+
+      <span class="stat-label">Angle</span>
+      <span class="stat-value">{{ unit ? ((unit.a * 180 / 3.14159) | number: '1.0-1') + '°' : '—' }}</span>
+
+      <span class="stat-label">Position</span>
+      <span class="stat-value">{{ unit ? ((unit.x | number: '1.0-0') + ', ' + (unit.y | number: '1.0-0')) : '—' }}</span>
+
+      @if (activations) {
+        <span class="stat-label">Action</span>
+        <span class="stat-value action-val">{{ actionLabels[activations.action] }}</span>
+      }
+    </div>
+
+    @if (activations) {
+      <div class="rays-section">
+        <div class="section-title">Ray sensors</div>
+        @for (ray of activations.rays; track $index) {
+          <div class="ray-row">
+            <span class="ray-label">{{ $index }}</span>
+            <div class="ray-bars">
+              <div class="ray-bar border"   [style.width.%]="ray.border   * 100"></div>
+              <div class="ray-bar obstacle" [style.width.%]="ray.obstacle * 100"></div>
+              <div class="ray-bar target"   [style.width.%]="ray.target   * 100"></div>
+            </div>
+          </div>
+        }
+        <div class="ray-legend">
+          <span class="legend-border">Border</span>
+          <span class="legend-obstacle">Obstacle</span>
+          <span class="legend-target">Target</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Right: neural network canvas -->
+  <div class="network-col">
+    <div class="col-header">
+      <span class="panel-title">Neural Network</span>
+    </div>
+    @if (weightsLoading) {
+      <div class="nn-placeholder">Loading weights…</div>
+    } @else if (!weights) {
+      <div class="nn-placeholder">No weights stored for this generation.</div>
+    } @else {
+      <canvas #nnCanvas class="nn-canvas"></canvas>
+    }
+  </div>
+
+</div>
